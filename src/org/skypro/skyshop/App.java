@@ -1,6 +1,9 @@
 package org.skypro.skyshop;
 import org.skypro.skyshop.basket.ProductBasket;
+import org.skypro.skyshop.product.DiscountedProduct;
+import org.skypro.skyshop.product.FixPriceProduct;
 import org.skypro.skyshop.product.Product;
+import org.skypro.skyshop.product.SimpleProduct;
 
 public class App {
     public static void main(String[] args) {
@@ -9,13 +12,13 @@ public class App {
         //инициализация объекта корзины в классе App
         ProductBasket myBasket = new ProductBasket();
 
-        //создание тестовых объектов продуктов (6-ой лишний)
-        Product phone = new Product("Смартфон", 45000);
-        Product laptop = new Product("Ноутбук", 95000);
-        Product headphones = new Product("Наушники", 12000);
-        Product watch = new Product("Умные часы", 18000);
-        Product mouse = new Product("Мышь", 3500);
-        Product keyboard = new Product("Клавиатура", 6000); // 6-й лишний продукт
+        // !критерий!созданы товары специальных типов вместо SimpleProduct для проверки
+        Product phone = new SimpleProduct("Смартфон", 45000);
+        Product laptop = new DiscountedProduct("Ноутбук", 100000, 20); //спеццена 80 000
+        Product headphones = new FixPriceProduct("Наушники"); //спеццена 2 000
+        Product watch = new DiscountedProduct("Умные часы", 20000, 10); //спеццена 18 000
+        Product mouse = new SimpleProduct("Мышь", 3500);
+        Product keyboard = new SimpleProduct("Клавиатура", 6000);
 
         System.out.println("\n1. Добавление продуктов в корзину");
         myBasket.addProduct(phone);
@@ -32,10 +35,12 @@ public class App {
         System.out.println();
 
         System.out.println("\n3. Печать содержимого корзины с несколькими товарами");
+        // Проверяем правильность вывода строк и счетчика (Специальных товаров должно быть: 3)
         myBasket.printBasket();
         System.out.println();
 
         System.out.println("\n4. Получение общей стоимости корзины");
+        // Ожидаем: 45000 + 80000 + 2000 + 18000 + 3500 = 148500
         System.out.println("Текущая стоимость корзины: " + myBasket.getTotalPrice());
         System.out.println();
 

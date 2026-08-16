@@ -28,22 +28,30 @@ public class ProductBasket {
         return total;
     }
 
-    //печать содержимого корзины: <имя продукта>: <стоимость>, Итого: <общая стоимость корзины>
+    //печать содержимого корзины
     public void printBasket() {
         int activeProductCount = 0;
+        int specialProductCount = 0;
 
         for (Product product : basket) {
             if (product != null) {
-                System.out.println(product.getName() + ": " + product.getPrice());
+                // !критерий! вывод всех товаров через toString()
+                System.out.println(product);
                 activeProductCount++;
+
+                // !критерий! подсчет через метод isSpecial
+                if (product.isSpecial()) {
+                    specialProductCount++;
+                }
             }
         }
 
-        //проверка граничного условия (пустая корзина)
         if (activeProductCount == 0) {
             System.out.println("В корзине пусто");
         } else {
             System.out.println("Итого: " + getTotalPrice());
+            // !критерий! вывод: «Специальных товаров: <Количество>»
+            System.out.println("Специальных товаров: " + specialProductCount);
         }
     }
 
