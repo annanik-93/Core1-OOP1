@@ -4,15 +4,19 @@ import org.skypro.skyshop.product.DiscountedProduct;
 import org.skypro.skyshop.product.FixPriceProduct;
 import org.skypro.skyshop.product.Product;
 import org.skypro.skyshop.product.SimpleProduct;
+import search.Article;
+import search.SearchEngine;
+import search.Searchable;
+
+import java.util.Arrays;
 
 public class App {
     public static void main(String[] args) {
-        System.out.println("Hello, World!");
+        System.out.println("\nЧАСТЬ 1 - из предыдущего задания");
 
         //инициализация объекта корзины в классе App
         ProductBasket myBasket = new ProductBasket();
 
-        // !критерий!созданы товары специальных типов вместо SimpleProduct для проверки
         Product phone = new SimpleProduct("Смартфон", 45000);
         Product laptop = new DiscountedProduct("Ноутбук", 100000, 20); //спеццена 80 000
         Product headphones = new FixPriceProduct("Наушники"); //спеццена 2 000
@@ -44,6 +48,7 @@ public class App {
         System.out.println("Текущая стоимость корзины: " + myBasket.getTotalPrice());
         System.out.println();
 
+
         System.out.println("\n5. Поиск товара, который ЕСТЬ в корзину");
         String searchTarget1 = "Наушники";
         System.out.println("Есть ли '" + searchTarget1 + "' в корзине? - " + myBasket.hasProduct(searchTarget1));
@@ -73,5 +78,71 @@ public class App {
         //тест корзины: поиск в массиве, где все элементы равны null
         System.out.println("Поиск '" + searchTarget1 + "' в пустой корзине -- " + myBasket.hasProduct(searchTarget1));
 
+        // ЧАСТЬ 2 - тестирование
+        System.out.println("\nЧАСТЬ 2 - тестирование");
+
+        //создаём объект типа SearchEngine с запасом мест
+        SearchEngine engine = new SearchEngine(15);
+
+        //добавляем товары
+        engine.add(phone);
+        engine.add(laptop);
+        engine.add(headphones);
+        engine.add(watch);
+        engine.add(mouse);
+        engine.add(keyboard);
+
+        //создаем несколько объектов типа Article и добавляем их в SearchEngine
+        Article article1 = new Article(
+                "Как выбрать Смартфон в 2026 году",
+                "При выборе смартфона обращайте внимание на процессор и автономность устройства."
+        );
+        Article article2 = new Article(
+                "Обзор игрового Ноутбука",
+                "Этот мощный ноутбук тянет все современные игры на ультра-настройках, но игровая мышь вам все равно понадобится."
+        );
+        Article article3 = new Article(
+                "Гид по беспроводным Наушникам",
+                "Хорошие Наушники стали неотъемлемой частью нашей жизни. Качество звука решает всё."
+        );
+
+        engine.add(article1);
+        engine.add(article2);
+        engine.add(article3);
+
+        //вызываем метода search с демонстрацией через Arrays.toString() ?
+        System.out.println("\nПоиск по строке: 'Смартфон'");
+        printEngineResults(engine.search("Смартфон"));
+
+        System.out.println("\nПоиск по строке: 'Ноутбук'");
+        printEngineResults(engine.search("Ноутбук"));
+
+        System.out.println("\nПоиск по строке: 'мышь' (проверка поиска внутри текста статьи)");
+        printEngineResults(engine.search("мышь"));
+
+        System.out.println("\nПоиск по строке: 'наушники' (с маленькой буквы — ничего не найдет, так как поиск регистрозависим)");
+        printEngineResults(engine.search("наушники"));
+
+        System.out.println("\nПоиск по строке: 'о' (проверка ограничения результатов максимум в 5 элементов)");
+        printEngineResults(engine.search("о"));
+    }
+
+    //метод-помощник для демонстрации результатов поиска
+    private static void printEngineResults(Searchable[] searchResults) {
+        //вывод - сырой массив через Arrays.toString по заданию
+        System.out.println("Сырой вывод массива: " + Arrays.toString(searchResults));
+
+        //выводим правильно (getStringRepresentation)
+        System.out.println("Результаты:");
+        boolean empty = true;
+        for (Searchable item : searchResults) {
+            if (item != null) {
+                System.out.println("  " + item.getStringRepresentation());
+                empty = false;
+            }
+        }
+        if (empty) {
+            System.out.println("  [Ничего не найдено]");
+        }
     }
 }

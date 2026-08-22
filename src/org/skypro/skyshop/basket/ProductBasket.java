@@ -5,7 +5,6 @@ public class ProductBasket {
     //инициализируем массив - корзину продуктов, прямой доступ к массиву невозможен
     private final Product[] basket = new Product[5];
 
-    //метод: принимает продукт, ничего не возвращает (void)
     public void addProduct(Product product) {
         for (int i = 0; i < basket.length; i++) {
             if (basket[i] == null) {
@@ -35,12 +34,10 @@ public class ProductBasket {
 
         for (Product product : basket) {
             if (product != null) {
-                // !критерий! вывод всех товаров через toString()
-                System.out.println(product);
+                System.out.println(product);//вывод всех товаров
                 activeProductCount++;
 
-                // !критерий! подсчет через метод isSpecial
-                if (product.isSpecial()) {
+                if (product.isSpecial()) {//подсчёт
                     specialProductCount++;
                 }
             }
@@ -50,8 +47,7 @@ public class ProductBasket {
             System.out.println("В корзине пусто");
         } else {
             System.out.println("Итого: " + getTotalPrice());
-            // !критерий! вывод: «Специальных товаров: <Количество>»
-            System.out.println("Специальных товаров: " + specialProductCount);
+            System.out.println("Специальных товаров: " + specialProductCount);//кол-во спеw. товаров
         }
     }
 
