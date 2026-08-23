@@ -22,13 +22,13 @@ public class Article implements Searchable {
         return toString();
     }
 
-    // Критерий: возвращает ARTICLE, присутствует аннотация Override
+    //критерий - возвращает ARTICLE, + Override
     @Override
     public String getContentType() {
         return "ARTICLE";
     }
 
-    // Критерий: Строгое соответствие формату из Параметра качества, присутствует Override
+    //критерий- формат из Параметра качества,+ Override
     @Override
     public String toString() {
         return title + "\n" + text;

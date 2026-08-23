@@ -84,7 +84,7 @@ public class App {
         //создаём объект типа SearchEngine с запасом мест
         SearchEngine engine = new SearchEngine(15);
 
-        //добавляем товары
+        //добавляем товары - add в class Product implements Searchable
         engine.add(phone);
         engine.add(laptop);
         engine.add(headphones);
@@ -92,7 +92,7 @@ public class App {
         engine.add(mouse);
         engine.add(keyboard);
 
-        //создаем несколько объектов типа Article и добавляем их в SearchEngine
+        //создаем несколько объектов типа Article(статья) и добавляем их в SearchEngine
         Article article1 = new Article(
                 "Как выбрать Смартфон в 2026 году",
                 "При выборе смартфона обращайте внимание на процессор и автономность устройства."
@@ -106,11 +106,13 @@ public class App {
                 "Хорошие Наушники стали неотъемлемой частью нашей жизни. Качество звука решает всё."
         );
 
+        //добавляем статьи в тот же самый поисковый движок, они укладываются в тот же массив сразу после товаров
+        ///прописуем в SearchEngine, Article,Searchable
         engine.add(article1);
         engine.add(article2);
         engine.add(article3);
 
-        //вызываем метода search с демонстрацией через Arrays.toString() ?
+        //вызываем метода search с демонстрацией через Arrays.toString() поиск по разным строкам?
         System.out.println("\nПоиск по строке: 'Смартфон'");
         printEngineResults(engine.search("Смартфон"));
 
@@ -127,7 +129,7 @@ public class App {
         printEngineResults(engine.search("о"));
     }
 
-    //метод-помощник для демонстрации результатов поиска
+    //метод-помощник для демонстрации результатов поиска,который возвращает нам массив результатов (Searchable[])
     private static void printEngineResults(Searchable[] searchResults) {
         //вывод - сырой массив через Arrays.toString по заданию
         System.out.println("Сырой вывод массива: " + Arrays.toString(searchResults));
@@ -146,3 +148,19 @@ public class App {
         }
     }
 }
+
+/*
+строка 88 engine.add(phone);
+Пошаговая логика: что происходит в памяти?
+-В классе App вы создали объект статьи: Article article1 = new Article("...", "...");. В Куче выделилось место под данные статьи.
+-Вы пишете: engine.add(article1);.
+-Компьютер смотрит в класс SearchEngine, находит там метод add и передает адрес вашей статьи в параметр searchable.
+-Метод add бежит по своему внутреннему массиву Searchable[] и ищет пустую ячейку (где лежит null).
+-Допустим, ячейки с 0 по 5 уже заняты товарами. Компьютер находит свободную ячейку под индексом
+-Строка searchables[i] = searchable; копирует адрес статьи в ячейку №6 вашего поискового движка.
+
+Итог: Теперь объект статьи лежит в одном общем массиве вместе с товарами.
+Поисковый движок не знает деталей устройства статьи, но он точно знает, что у элемента в ячейке
+№6 можно будет позже вызвать метод .getSearchTerm() для поиска ключевых слов.
+ */
+
