@@ -1,42 +1,32 @@
 package search;
 
 public class SearchEngine {
-    //массив элем. для поиска
-    private final Searchable[] searchables;
+    private final Searchable[] searchables; //массив элем. для поиска
 
-    //критерий- массив Searchable иниц.в конструкторе, размер передается в аргументе
     public SearchEngine(int size) {
         this.searchables = new Searchable[size];
     }
 
-    //критерий-метод находит свободные ячейки, не добавляет элемент при выходе за границы
-    public void add(Searchable searchable) {
+    public void add(Searchable searchable) { //метод находит свободные ячейки, не добавляет элемент при выходе за границы
         for (int i = 0; i < searchables.length; i++) {
             if (searchables[i] == null) {//пустая ли текущая ячейка массива
                 searchables[i] = searchable;
-                return; // Успешно добавили, прерываем метод
+                return; //успешно добавили, прерываем метод
             }
         }
-        //защита от переполнения массива
         System.out.println("Невозможно добавить элемент для поиска: массив заполнен.");
     }
 
     //метод поиска - возвращает массив ровно из 5 элементов
     public Searchable[] search(String query) {//query—искомое слово, переменная внутри метода -«запрос»
-        //поиск элементов по текстовому запросу.Каждый, кто вызывает метод search, обязан передать в круглых скобках строку текста. Внутри метода эта строка будет называться словом query
-        Searchable[] results = new Searchable[5];
+        Searchable[] results = new Searchable[5];//поиск элементов по текстовому запросу.Каждый, кто вызывает метод search, обязан передать в круглых скобках строку текста. Внутри метода эта строка будет называться словом query
         int count = 0;
 
-        //перебираем массив поискового движка
         for (Searchable item : searchables) {
-            //критерий- Null-элементы успешно пропускаются
-            if (item != null) {
-                //критерий -поиск происходит через вызов contains на результате метода getSearchTerm()
-                if (item.getSearchTerm().contains(query)) {
+            if (item != null) { //null-элементы успешно пропускаются
+                if (item.getSearchTerm().contains(query)) { //поиск происходит через вызов contains на результате метода getSearchTerm()
                     results[count] = item;
                     count++;
-
-                    //критерий-результаты ограничены 5 элементами
                     if (count == 5) {
                         break;
                     }
@@ -45,6 +35,50 @@ public class SearchEngine {
         }
         return results;
     }
+    //// критерий - алгоритм поиска наиболее подходящего элемента пункт3
+    public Searchable searchBestMatch(String search) throws BestResultNotFound {
+        Searchable bestMatch = null;
+        int maxMatches = 0;
+
+        for (Searchable item : searchables) {
+            //// критерий - есть обработка null в массиве
+            if (item != null) {
+                //// критерий - поиск происходит через вызов contains на результате getSearchTerm()
+                int currentMatches = countMatches(item.getSearchTerm(), search);
+
+                if (currentMatches > maxMatches) {
+                    maxMatches = currentMatches;
+                    bestMatch = item;
+                }
+            }
+        }
+
+        /// если подходящих объектов с вхождениями подстроки вообще не найдено
+        if (bestMatch == null) {
+            throw new BestResultNotFound(search);
+        }
+
+        return bestMatch;
+    }
+
+    //// вспомогательный метод для подсчета вхождений строки по алгоритму из задания
+    private int countMatches(String str, String substring) {
+        if (substring == null || substring.isBlank() || str == null) {
+            return 0;
+        }
+
+        int count = 0;
+        int index = 0;
+        int substringIndex = str.indexOf(substring, index);
+
+        while (substringIndex != -1) {
+            count++;
+            index = substringIndex + substring.length();
+            substringIndex = str.indexOf(substring, index);
+        }
+        return count;
+    }
+
 }
 /* В этом классе прописана сама логика укладывания статьи в коробку.
 

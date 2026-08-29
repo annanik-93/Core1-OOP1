@@ -5,6 +5,7 @@ import org.skypro.skyshop.product.FixPriceProduct;
 import org.skypro.skyshop.product.Product;
 import org.skypro.skyshop.product.SimpleProduct;
 import search.Article;
+import search.BestResultNotFound;
 import search.SearchEngine;
 import search.Searchable;
 
@@ -14,7 +15,6 @@ public class App {
     public static void main(String[] args) {
         System.out.println("\nЧАСТЬ 1 - из предыдущего задания");
 
-        //инициализация объекта корзины в классе App
         ProductBasket myBasket = new ProductBasket();
 
         Product phone = new SimpleProduct("Смартфон", 45000);
@@ -39,8 +39,7 @@ public class App {
         System.out.println();
 
         System.out.println("\n3. Печать содержимого корзины с несколькими товарами");
-        // Проверяем правильность вывода строк и счетчика (Специальных товаров должно быть: 3)
-        myBasket.printBasket();
+        myBasket.printBasket(); //специальных товаров должно быть 3!
         System.out.println();
 
         System.out.println("\n4. Получение общей стоимости корзины");
@@ -65,27 +64,21 @@ public class App {
         System.out.println();
 
         System.out.println("\n8. Печать содержимого пустой корзины");
-        //вывод сообщения: "в корзине пусто"
-        myBasket.printBasket();
+        myBasket.printBasket(); //вывод сообщения - в корзине пусто
         System.out.println();
 
         System.out.println("\n9. Получение стоимости пустой корзины");
-        //смотрим, не падает ли программа — ожидаем вывод 0
         System.out.println("Стоимость пустой корзины: " + myBasket.getTotalPrice());
-        System.out.println();
+        System.out.println(); //смотрим, не падает ли программа — ожидаем вывод 0
 
-        System.out.println("\n10. Поиск товара по имени в пустой корзине");
-        //тест корзины: поиск в массиве, где все элементы равны null
+        System.out.println("\n10. Поиск товара по имени в пустой корзине"); //тест! поиск в массиве, где все элементы равны null
         System.out.println("Поиск '" + searchTarget1 + "' в пустой корзине -- " + myBasket.hasProduct(searchTarget1));
 
         // ЧАСТЬ 2 - тестирование
         System.out.println("\nЧАСТЬ 2 - тестирование");
 
-        //создаём объект типа SearchEngine с запасом мест
-        SearchEngine engine = new SearchEngine(15);
-
-        //добавляем товары - add в class Product implements Searchable
-        engine.add(phone);
+        SearchEngine engine = new SearchEngine(15); //создаём объект типа SearchEngine с запасом мест
+        engine.add(phone); //добавляем товары - add в class Product implements Searchable
         engine.add(laptop);
         engine.add(headphones);
         engine.add(watch);
@@ -127,6 +120,80 @@ public class App {
 
         System.out.println("\nПоиск по строке: 'о' (проверка ограничения результатов максимум в 5 элементов)");
         printEngineResults(engine.search("о"));
+
+        // --- ВЫЗОВЫ СТАНДАРТНОГО ПОИСКА ИЗ ВАШЕГО ЗАПРОСА ---
+        //вызываем метода search с демонстрацией через Arrays.toString() поиск по разным строкам?
+        System.out.println("\nПоиск по строке: 'Смартфон'");
+        printEngineResults(engine.search("Смартфон"));
+
+        System.out.println("\nПоиск по строке: 'Ноутбук'");
+        printEngineResults(engine.search("Ноутбук"));
+
+        System.out.println("\nПоиск по строке: 'мышь' (проверка поиска внутри текста статьи)");
+        printEngineResults(engine.search("мышь"));
+
+        System.out.println("\nПоиск по строке: 'наушники' (с маленькой буквы — ничего не найдет, так как поиск регистрозависим)");
+        printEngineResults(engine.search("наушники"));
+
+        System.out.println("\nПоиск по строке: 'о' (проверка ограничения результатов максимум в 5 элементов)");
+        printEngineResults(engine.search("о"));
+
+
+        /// критерий! ИСКЛЮЧЕНИЯ
+        System.out.println("\n Исключения данных");
+
+        try {
+            System.out.println("Попытка создать продукт с пробелами вместо названия:");
+            Product badProduct1 = new SimpleProduct("   ", 1500);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Перехвачено исключение: " + e.getMessage());
+        }
+
+        try {
+            System.out.println("\nПопытка создать SimpleProduct с ценой 0:");
+            Product badProduct2 = new SimpleProduct("Игровая мышь", 0);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Перехвачено исключение: " + e.getMessage());
+        }
+
+        try {
+            System.out.println("\nПопытка создать DiscountedProduct с ценой -500:");
+            Product badProduct3 = new DiscountedProduct("Коврик", -500, 20);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Перехвачено исключение: " + e.getMessage());
+        }
+
+        try {
+            System.out.println("\nПопытка создать DiscountedProduct со скидкой 125%:");
+            Product badProduct4 = new DiscountedProduct("Монитор", 25000, 125);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Перехвачено исключение: " + e.getMessage());
+        }
+
+
+        /// критерий! тестирование наиболее подходящего элемента
+        System.out.println("\n Тестирование наиболее подходящего элемента");
+
+        /// Вариант 1 - Успешный поиск самого подходящего элемента
+        try {
+            String query1 = "Ноутбук";
+            System.out.println("Ищем лучшее совпадение по запросу '" + query1 + "':");
+            Searchable bestMatch = engine.searchBestMatch(query1);
+            System.out.println("Найдено лучшее совпадение: " + bestMatch.getStringRepresentation());
+        } catch (BestResultNotFound e) {
+            System.out.println("Ошибка поиска: " + e.getMessage());
+        }
+
+        /// Вариант 1 - Обработка ситуации, когда подходящий элемент не найден
+        System.out.println();
+        try {
+            String query2 = "Холодильник";
+            System.out.println("Ищем лучшее совпадение по запросу '" + query2 + "':");
+            Searchable bestMatch = engine.searchBestMatch(query2);
+            System.out.println("Найдено лучшее совпадение: " + bestMatch.getStringRepresentation());
+        } catch (BestResultNotFound e) {
+            System.out.println("Перехвачено проверяемое исключение: " + e.getMessage());
+        }
     }
 
     //метод-помощник для демонстрации результатов поиска,который возвращает нам массив результатов (Searchable[])

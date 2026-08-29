@@ -2,26 +2,27 @@ package org.skypro.skyshop.product;
 
 import search.Searchable;
 
-public abstract class Product implements Searchable {//реализует интерфейс Searchable
+public abstract class Product implements Searchable {
     private final String name;
 
     public Product(String name) {
+        //// критерий - условие name == null || name.isBlank()
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Название продукта не может быть пустым, null или состоять только из пробелов.");
+        }
         this.name = name;
     }
 
-    //критерий - метод возвр. имя товара, +Override
     @Override
     public String getName() {
         return name;
     }
 
-    //критерий - метод возвр. имя товара как термин поиска,+ Override
     @Override
     public String getSearchTerm() {
         return name;
     }
 
-    //критерий - метод возвр.PRODUCT,+Override
     @Override
     public String getContentType() {
         return "PRODUCT";

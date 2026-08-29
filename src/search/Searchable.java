@@ -1,16 +1,11 @@
 package search;
 
 public interface Searchable {
-    // метод получения термина поиска
-    String getSearchTerm();
 
-    // метод получения типа контента (PRODUCT или ARTICLE)
-    String getContentType();
+    String getSearchTerm();//получение термина поиска
+    String getContentType();//получение типа контента (PRODUCT или ARTICLE)
+    String getName(); //получения имени Searchable-объекта
 
-    // метод получения имени Searchable-объекта
-    String getName();
-
-    // критерий - метод объявлен как default и выводит заданный формат
     default String getStringRepresentation() {
         return getName() + " — " + getContentType();
     }

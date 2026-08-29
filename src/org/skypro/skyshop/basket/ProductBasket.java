@@ -2,7 +2,6 @@ package org.skypro.skyshop.basket;
 import org.skypro.skyshop.product.Product;
 
 public class ProductBasket {
-    //инициализируем массив - корзину продуктов, прямой доступ к массиву невозможен
     private final Product[] basket = new Product[5];
 
     public void addProduct(Product product) {
@@ -12,12 +11,10 @@ public class ProductBasket {
                 return; //мгновенный выход (LIFO фрейм удаляется)
             }
         }
-        //если цикл завершился и свободных мест (null) нет
-        System.out.println("Невозможно добавить продукт");
+        System.out.println("Невозможно добавить продукт");//если цикл завершился и свободных мест (null) нет
     }
 
-    //общая стоимость: возвращает итоговое целое число в Стек
-    public int getTotalPrice() {
+    public int getTotalPrice() {//общая стоимость: возвращает итоговое целое число в Стек
         int total = 0;
         for (Product product : basket) {
             if (product != null) {
@@ -27,8 +24,7 @@ public class ProductBasket {
         return total;
     }
 
-    //печать содержимого корзины
-    public void printBasket() {
+    public void printBasket() {//печать содержимого корзины
         int activeProductCount = 0;
         int specialProductCount = 0;
 
@@ -47,12 +43,11 @@ public class ProductBasket {
             System.out.println("В корзине пусто");
         } else {
             System.out.println("Итого: " + getTotalPrice());
-            System.out.println("Специальных товаров: " + specialProductCount);//кол-во спеw. товаров
+            System.out.println("Специальных товаров: " + specialProductCount);//кол-во спец. товаров
         }
     }
 
-    //проверка наличия продукта по совпадению строк имени (boolean)
-    public boolean hasProduct(String name) {
+    public boolean hasProduct(String name) {//проверка наличия продукта по совпадению строк имени (boolean)
         for (Product product : basket) {
             if (product != null && product.getName().equals(name)) {
                 return true; //нашли совпадение в Куче — возвращаем true
@@ -61,8 +56,7 @@ public class ProductBasket {
         return false;
     }
 
-    // Очистка корзины: обнуление всех ссылок массива в null
-    public void clearBasket() {
+    public void clearBasket() {//очистка корзины, обнуление всех ссылок массива в null
         for (int i = 0; i < basket.length; i++) {
             basket[i] = null;
         }
