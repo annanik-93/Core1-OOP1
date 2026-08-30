@@ -184,7 +184,7 @@ public class App {
             System.out.println("Ошибка поиска: " + e.getMessage());
         }
 
-        /// Вариант 1 - Обработка ситуации, когда подходящий элемент не найден
+        /// Вариант 2 - Обработка ситуации, когда подходящий элемент не найден
         System.out.println();
         try {
             String query2 = "Холодильник";
@@ -198,10 +198,7 @@ public class App {
 
     //метод-помощник для демонстрации результатов поиска,который возвращает нам массив результатов (Searchable[])
     private static void printEngineResults(Searchable[] searchResults) {
-        //вывод - сырой массив через Arrays.toString по заданию
-        System.out.println("Сырой вывод массива: " + Arrays.toString(searchResults));
-
-        //выводим правильно (getStringRepresentation)
+        System.out.println("Сырой вывод массива: " + Arrays.toString(searchResults));//вывод - сырой массив через Arrays.toString
         System.out.println("Результаты:");
         boolean empty = true;
         for (Searchable item : searchResults) {

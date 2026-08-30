@@ -41,19 +41,21 @@ public class SearchEngine {
         int maxMatches = 0;
 
         for (Searchable item : searchables) {
-            //// критерий - есть обработка null в массиве
+            //// критерий - есть обработка null в массиве (проверка ячеек массива на заполненность)
             if (item != null) {
-                //// критерий - поиск происходит через вызов contains на результате getSearchTerm()
-                int currentMatches = countMatches(item.getSearchTerm(), search);
+                //// критерий - поиск строго по критерию ТЗ — через вызов contains наgetSearchTerm()
+                if (item.getSearchTerm().contains(search)) {
+                    int currentMatches = countMatches(item.getSearchTerm(), search);
 
-                if (currentMatches > maxMatches) {
-                    maxMatches = currentMatches;
-                    bestMatch = item;
+                    if (currentMatches > maxMatches) {
+                        maxMatches = currentMatches;
+                        bestMatch = item;
+                    }
                 }
             }
         }
 
-        /// если подходящих объектов с вхождениями подстроки вообще не найдено
+        /// критерий! если объект не найден (bestMatch остался null), выбрасываем собственное исключение
         if (bestMatch == null) {
             throw new BestResultNotFound(search);
         }
@@ -78,7 +80,6 @@ public class SearchEngine {
         }
         return count;
     }
-
 }
 /* В этом классе прописана сама логика укладывания статьи в коробку.
 
