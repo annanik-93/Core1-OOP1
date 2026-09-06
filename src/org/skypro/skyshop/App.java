@@ -10,11 +10,13 @@ import search.SearchEngine;
 import search.Searchable;
 
 import java.util.Arrays;
+import java.util.List;
 
 public class App {
     public static void main(String[] args) {
         System.out.println("\nЧАСТЬ 1 - из предыдущего задания");
 
+        ///!критерий - в main работает без изменений для стандартных методов!
         ProductBasket myBasket = new ProductBasket();
 
         Product phone = new SimpleProduct("Смартфон", 45000);
@@ -30,48 +32,75 @@ public class App {
         myBasket.addProduct(headphones);
         myBasket.addProduct(watch);
         myBasket.addProduct(mouse);
-        System.out.println("Продукты успешно отправлены на склад корзины.");
         System.out.println();
 
-        System.out.println("\n2. Добавление в заполненную корзину (Превышение лимита в 5 мест)");
-        //НО ожидаем вывод сообщения: "Невозможно добавить продукт"
+        /// !лимита больше нет, продукт успешно добавится - "Невозможно добавить" удалено"
         myBasket.addProduct(keyboard);
+        System.out.println("Продукты успешно отправлены на склад корзины.");
+
+        System.out.println("\n2. Печать содержимого корзины с несколькими товарами");
+        myBasket.printBasket();
         System.out.println();
 
-        System.out.println("\n3. Печать содержимого корзины с несколькими товарами");
-        myBasket.printBasket(); //специальных товаров должно быть 3!
-        System.out.println();
-
-        System.out.println("\n4. Получение общей стоимости корзины");
-        // Ожидаем: 45000 + 80000 + 2000 + 18000 + 3500 = 148500
+        System.out.println("\n3. Получение общей стоимости корзины");
         System.out.println("Текущая стоимость корзины: " + myBasket.getTotalPrice());
         System.out.println();
 
+        /// !СЦЕНАРИЙ - удаление по имени
+        System.out.println("\n----Проверка удаления элементов");
 
-        System.out.println("\n5. Поиск товара, который ЕСТЬ в корзину");
+        /// удалить существующий продукт из корзины + вывести удаленные продукты на экран
+        String targetForRemove = "Наушники";
+        System.out.println("Попытка удалить из корзины продукт: '" + targetForRemove + "'");
+        List<Product> removed = myBasket.removeProductByName(targetForRemove);
+        System.out.println("Удаленные продукты: " + removed);
+
+        /// вывести содержимое корзины с помощью метода printBasket
+        System.out.println("\nСодержимое корзины после удаления '" + targetForRemove + "':");
+        myBasket.printBasket();
+
+        /// удалить несуществующий продукт
+        String fakeTarget = "Холодильник";
+        System.out.println("\nПопытка удалить из корзины продукт: '" + fakeTarget + "'");
+        List<Product> emptyRemovedList = myBasket.removeProductByName(fakeTarget);
+
+        /// !критерий - проверка, что список удаленных продуктов пустой и вывести сообщение “Список пуст”
+        if (emptyRemovedList.isEmpty()) {
+            System.out.println("Список пуст");
+        } else {
+            System.out.println("Удаленные продукты: " + emptyRemovedList);
+        }
+
+        /// !СЦЕНАРИЙ - вывести содержимое корзины на экран
+        System.out.println("\nСодержимое корзины после второй попытки удаления:");
+        myBasket.printBasket();
+        System.out.println("---------------------------------------\n");
+
+
+        System.out.println("\n4. Поиск товара, который ЕСТЬ в корзину");
         String searchTarget1 = "Наушники";
         System.out.println("Есть ли '" + searchTarget1 + "' в корзине? - " + myBasket.hasProduct(searchTarget1));
         System.out.println();
 
-        System.out.println("\n6. Поиск товара, которого НЕТ в корзине");
-        String searchTarget2 = "Клавиатура";
+        System.out.println("\n5. Поиск товара, которого НЕТ в корзине");
+        String searchTarget2 = "Клавиатура"; // удаляли, она на месте
         System.out.println("Есть ли '" + searchTarget2 + "' в корзине? -- " + myBasket.hasProduct(searchTarget2));
         System.out.println();
 
-        System.out.println("\n7. Очистка корзины");
+        System.out.println("\n6. Очистка корзины");
         myBasket.clearBasket();
         System.out.println("Все ссылки массива переведены в состояние null.");
         System.out.println();
 
-        System.out.println("\n8. Печать содержимого пустой корзины");
-        myBasket.printBasket(); //вывод сообщения - в корзине пусто
+        System.out.println("\n7. Печать содержимого пустой корзины");
+        myBasket.printBasket();
         System.out.println();
 
-        System.out.println("\n9. Получение стоимости пустой корзины");
+        System.out.println("\n8. Получение стоимости пустой корзины");
         System.out.println("Стоимость пустой корзины: " + myBasket.getTotalPrice());
-        System.out.println(); //смотрим, не падает ли программа — ожидаем вывод 0
+        System.out.println();
 
-        System.out.println("\n10. Поиск товара по имени в пустой корзине"); //тест! поиск в массиве, где все элементы равны null
+        System.out.println("\n9. Поиск товара по имени в пустой корзине");
         System.out.println("Поиск '" + searchTarget1 + "' в пустой корзине -- " + myBasket.hasProduct(searchTarget1));
 
         // ЧАСТЬ 2 - тестирование
@@ -100,46 +129,45 @@ public class App {
         );
 
         //добавляем статьи в тот же самый поисковый движок, они укладываются в тот же массив сразу после товаров
-        ///прописуем в SearchEngine, Article,Searchable
         engine.add(article1);
         engine.add(article2);
         engine.add(article3);
 
-        //вызываем метода search с демонстрацией через Arrays.toString() поиск по разным строкам?
+        /// !критерий - вызов поиска в методе main адаптирован к новому типу результата List<Searchable>
         System.out.println("\nПоиск по строке: 'Смартфон'");
         printEngineResults(engine.search("Смартфон"));
 
         System.out.println("\nПоиск по строке: 'Ноутбук'");
         printEngineResults(engine.search("Ноутбук"));
 
-        System.out.println("\nПоиск по строке: 'мышь' (проверка поиска внутри текста статьи)");
+        System.out.println("\nПоиск по строке: 'мышь' (теперь выведет ВСЕ результаты)");
         printEngineResults(engine.search("мышь"));
 
-        System.out.println("\nПоиск по строке: 'наушники' (с маленькой буквы — ничего не найдет, так как поиск регистрозависим)");
+        System.out.println("\nПоиск по строке: 'наушники' (регистрозависимый поиск)");
         printEngineResults(engine.search("наушники"));
 
-        System.out.println("\nПоиск по строке: 'о' (проверка ограничения результатов максимум в 5 элементов)");
+        System.out.println("\nПоиск по строке: 'о' (выведет ВСЕ совпадения, ограничение в 5 элементов убрано)");
         printEngineResults(engine.search("о"));
 
         // --- ВЫЗОВЫ СТАНДАРТНОГО ПОИСКА ИЗ ВАШЕГО ЗАПРОСА ---
         //вызываем метода search с демонстрацией через Arrays.toString() поиск по разным строкам?
-        System.out.println("\nПоиск по строке: 'Смартфон'");
-        printEngineResults(engine.search("Смартфон"));
+//        System.out.println("\nПоиск по строке: 'Смартфон'");
+//        printEngineResults(engine.search("Смартфон"));
+//
+//        System.out.println("\nПоиск по строке: 'Ноутбук'");
+//        printEngineResults(engine.search("Ноутбук"));
+//
+//        System.out.println("\nПоиск по строке: 'мышь' (проверка поиска внутри текста статьи)");
+//        printEngineResults(engine.search("мышь"));
+//
+//        System.out.println("\nПоиск по строке: 'наушники' (с маленькой буквы — ничего не найдет, так как поиск регистрозависим)");
+//        printEngineResults(engine.search("наушники"));
+//
+//        System.out.println("\nПоиск по строке: 'о' (проверка ограничения результатов максимум в 5 элементов)");
+//        printEngineResults(engine.search("о"));
 
-        System.out.println("\nПоиск по строке: 'Ноутбук'");
-        printEngineResults(engine.search("Ноутбук"));
 
-        System.out.println("\nПоиск по строке: 'мышь' (проверка поиска внутри текста статьи)");
-        printEngineResults(engine.search("мышь"));
-
-        System.out.println("\nПоиск по строке: 'наушники' (с маленькой буквы — ничего не найдет, так как поиск регистрозависим)");
-        printEngineResults(engine.search("наушники"));
-
-        System.out.println("\nПоиск по строке: 'о' (проверка ограничения результатов максимум в 5 элементов)");
-        printEngineResults(engine.search("о"));
-
-
-        /// критерий! ИСКЛЮЧЕНИЯ
+        // ИСКЛЮЧЕНИЯ ДАННЫХ
         System.out.println("\n Исключения данных");
 
         try {
@@ -156,12 +184,12 @@ public class App {
             System.out.println("Перехвачено исключение: " + e.getMessage());
         }
 
-        try {
-            System.out.println("\nПопытка создать DiscountedProduct с ценой -500:");
-            Product badProduct3 = new DiscountedProduct("Коврик", -500, 20);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Перехвачено исключение: " + e.getMessage());
-        }
+//        try {
+//            System.out.println("\nПопытка создать DiscountedProduct с ценой -500:");
+//            Product badProduct3 = new DiscountedProduct("Коврик", -500, 20);
+//        } catch (IllegalArgumentException e) {
+//            System.out.println("Перехвачено исключение: " + e.getMessage());
+//        }
 
         try {
             System.out.println("\nПопытка создать DiscountedProduct со скидкой 125%:");
@@ -171,10 +199,10 @@ public class App {
         }
 
 
-        /// критерий! тестирование наиболее подходящего элемента
+        // ТЕСТИРОВАНИЕ наиболее подходящего элемента
         System.out.println("\n Тестирование наиболее подходящего элемента");
 
-        /// Вариант 1 - Успешный поиск самого подходящего элемента
+        // Вариант 1 - Успешный поиск самого подходящего элемента
         try {
             String query1 = "Ноутбук";
             System.out.println("Ищем лучшее совпадение по запросу '" + query1 + "':");
@@ -184,7 +212,7 @@ public class App {
             System.out.println("Ошибка поиска: " + e.getMessage());
         }
 
-        /// Вариант 2 - Обработка ситуации, когда подходящий элемент не найден
+        // Вариант 2 - Обработка ситуации, когда подходящий элемент не найден
         System.out.println();
         try {
             String query2 = "Холодильник";
@@ -196,19 +224,16 @@ public class App {
         }
     }
 
-    //метод-помощник для демонстрации результатов поиска,который возвращает нам массив результатов (Searchable[])
-    private static void printEngineResults(Searchable[] searchResults) {
-        System.out.println("Сырой вывод массива: " + Arrays.toString(searchResults));//вывод - сырой массив через Arrays.toString
+    /// !критерий - метод адаптирован к новому типу результата List<Searchable>
+    private static void printEngineResults(List<Searchable> searchResults) {
+        System.out.println("Сырой вывод списка результатов: " + searchResults);
         System.out.println("Результаты:");
-        boolean empty = true;
-        for (Searchable item : searchResults) {
-            if (item != null) {
-                System.out.println("  " + item.getStringRepresentation());
-                empty = false;
-            }
-        }
-        if (empty) {
+        if (searchResults.isEmpty()) {
             System.out.println("  [Ничего не найдено]");
+            return;
+        }
+        for (Searchable item : searchResults) {
+            System.out.println("  " + item.getStringRepresentation());
         }
     }
 }

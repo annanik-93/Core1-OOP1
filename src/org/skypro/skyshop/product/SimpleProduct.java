@@ -5,7 +5,6 @@ public class SimpleProduct extends Product {
 
     public SimpleProduct(String name, int price) {
         super(name);
-        //// критерий -  проверка цены (строго > 0), if (price <= 0)-указывает на проблему, выброшен IllegalArgumentException
         if (price <= 0) {
             throw new IllegalArgumentException("Цена продукта должна быть строго больше 0. Передано неверное значение: " + price);
         }
