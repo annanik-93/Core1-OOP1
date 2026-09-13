@@ -1,41 +1,42 @@
 package org.skypro.skyshop.basket;
 import org.skypro.skyshop.product.Product;
 
-import java.util.Iterator;
-import java.util.LinkedList;
-import java.util.List;
+import java.util.*;
 
 public class ProductBasket {
-    //private final Product[] basket = new Product[5];
-    /// критерий - LinkedList, размер условно-нефиксированный
-    private final List <Product> basket=new LinkedList<>();
+    // !критерий - HashMap,ключ — имя продукта, значение — список продуктов
+    private final Map<String, List<Product>> basket = new HashMap<>();
 
-    /// критерий - код вывода «Невозможно добавить продукт» - удален
     public void addProduct(Product product) {
         if (product != null) {
-            basket.add(product);
+            // !критерий - ри добавлении продукта в корзину происходит проверка на существование списка по такому ключу, в случае отсутствия список создается через computeIfAbsent
+            basket.computeIfAbsent(product.getName(), k -> new LinkedList<>()).add(product);
         }
     }
 
-    public int getTotalPrice() {//общая стоимость: возвращает итоговое целое число в Стек
+    public int getTotalPrice() {
         int total = 0;
-        for (Product product : basket) {
-            total += product.getPrice();
+        for (List<Product> products : basket.values()) {
+            for (Product product : products) {
+                total += product.getPrice();
+            }
         }
         return total;
     }
 
-    public void printBasket() {//печать содержимого корзины
+    public void printBasket() {
         if (basket.isEmpty()) {
             System.out.println("В корзине пусто");
             return;
         }
 
         int specialProductCount = 0;
-        for (Product product : basket) {
-            System.out.println(product);
-            if (product.isSpecial()) {
-                specialProductCount++;
+        for (List<Product> products : basket.values()) {
+            for (Product product : products) {
+                System.out.println(product);
+                if (product.isSpecial()) {
+                    specialProductCount++;
+                }
             }
         }
 
@@ -43,32 +44,20 @@ public class ProductBasket {
         System.out.println("Специальных товаров: " + specialProductCount);
     }
 
-    public boolean hasProduct(String name) {//проверка наличия продукта по совпадению строк имени (boolean)
-        for (Product product : basket) {
-            if (product.getName().equals(name)) {
-                return true;
-            }
-        }
-        return false;
+    public boolean hasProduct(String name) {
+        return basket.containsKey(name);
     }
 
-    public void clearBasket() {//очистка корзины, обнуление всех ссылок массива в null
+    public void clearBasket() {
         basket.clear();
     }
-    /// критерий - применение Iterator для удаления элементов списка
-    /// критерий - возвращение списка всех удаленных продуктов + дубликаты
-    /// критерий - при отсутствии продукта возвращается пустой список
-    public List<Product> removeProductByName(String name) {
-        List<Product> removedProducts = new LinkedList<>();
-        Iterator<Product> iterator = basket.iterator();
 
-        while (iterator.hasNext()) {
-            Product product = iterator.next();
-            if (product.getName().equals(name)) {
-                removedProducts.add(product);//добавляем в возвращаемый список +дубликаты)
-                iterator.remove();//удаляем через итератор
-            }
+    public List<Product> removeProductByName(String name) {
+        // !критерий - при удалении продукта из корзины происходит вызов метода remove по ключу
+        List<Product> removed = basket.remove(name);
+        if (removed == null) {
+            return new LinkedList<>();
         }
-        return removedProducts; //возвращает пустой список, если совпадений нет
+        return removed;
     }
 }

@@ -2,34 +2,33 @@ package search;
 
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 public class SearchEngine {
-    /// критерий- LinkedList для хранения элементов
     private final List<Searchable> searchables = new LinkedList<>();
 
-    /// конструктор принимает size для совместимости, но размер списка теперь динамический
     public SearchEngine(int size) {
     }
 
-    public void add(Searchable searchable) { //метод находит свободные ячейки, не добавляет элемент при выходе за границы
+    public void add(Searchable searchable) {
         if (searchable != null) {
             searchables.add(searchable);
         }
     }
 
-    ///критерий - метод search() возвращает все результаты
-    public List<Searchable> search(String query) {
-        List<Searchable> results = new LinkedList<>();
+    // !критерий - метод возвращает TreeMap, где каждый ключ соответствует уникальному имени объекта
+    public Map<String, Searchable> search(String query) {
+        Map<String, Searchable> results = new TreeMap<>();
 
         for (Searchable item : searchables) {
             if (item.getSearchTerm().contains(query)) {
-                results.add(item); //добавляем все совпадения без ограничений в 5 штук
+                results.put(item.getName(), item);
             }
         }
         return results;
     }
 
-    //// критерий - алгоритм поиска наиболее подходящего элемента пункт3
     public Searchable searchBestMatch(String search) throws BestResultNotFound {
         Searchable bestMatch = null;
         int maxMatches = 0;
@@ -52,7 +51,6 @@ public class SearchEngine {
         return bestMatch;
     }
 
-    //метод для подсчета вхождений строки по алгоритму
     private int countMatches(String str, String substring) {
         if (substring == null || substring.isBlank() || str == null) {
             return 0;
