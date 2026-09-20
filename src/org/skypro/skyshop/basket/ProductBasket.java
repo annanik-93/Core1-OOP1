@@ -1,15 +1,12 @@
 package org.skypro.skyshop.basket;
 import org.skypro.skyshop.product.Product;
-
 import java.util.*;
 
 public class ProductBasket {
-    // !критерий - HashMap,ключ — имя продукта, значение — список продуктов
     private final Map<String, List<Product>> basket = new HashMap<>();
 
     public void addProduct(Product product) {
         if (product != null) {
-            // !критерий - ри добавлении продукта в корзину происходит проверка на существование списка по такому ключу, в случае отсутствия список создается через computeIfAbsent
             basket.computeIfAbsent(product.getName(), k -> new LinkedList<>()).add(product);
         }
     }
@@ -53,7 +50,6 @@ public class ProductBasket {
     }
 
     public List<Product> removeProductByName(String name) {
-        // !критерий - при удалении продукта из корзины происходит вызов метода remove по ключу
         List<Product> removed = basket.remove(name);
         if (removed == null) {
             return new LinkedList<>();

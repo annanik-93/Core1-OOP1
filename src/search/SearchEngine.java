@@ -1,12 +1,10 @@
 package search;
 
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
+import java.util.*;
 
 public class SearchEngine {
-    private final List<Searchable> searchables = new LinkedList<>();
+    /// критерий - HashSet для хранения внутренних элементов (защита от дубликатов)
+    private final Set<Searchable> searchables = new HashSet<>();
 
     public SearchEngine(int size) {
     }
@@ -17,13 +15,24 @@ public class SearchEngine {
         }
     }
 
-    // !критерий - метод возвращает TreeMap, где каждый ключ соответствует уникальному имени объекта
-    public Map<String, Searchable> search(String query) {
-        Map<String, Searchable> results = new TreeMap<>();
+    /// критерий - метод возвращает TreeSet, проект компилируется
+    /// критерий - код компаратора передан лямбдой и сортирует в соответствии с заданием
+    public Set<Searchable> search(String query) {
+        Set<Searchable> results = new TreeSet<>((a, b) -> {
+            /// ЧАСТЬ 1 - получение длины имен и сравнение их через Integer.compare (b перед a для убывания)
+            int lengthCompare = Integer.compare(b.getName().length(), a.getName().length());
+
+            /// ЧАСТЬ 2 - если значение, которое вернул Integer.compare == 0, сравниваем через compareTo
+            if (lengthCompare == 0) {
+                return a.getName().compareTo(b.getName());
+            }
+
+            return lengthCompare;
+        });
 
         for (Searchable item : searchables) {
             if (item.getSearchTerm().contains(query)) {
-                results.put(item.getName(), item);
+                results.add(item);
             }
         }
         return results;
@@ -68,23 +77,3 @@ public class SearchEngine {
         return count;
     }
 }
-/* В этом классе прописана сама логика укладывания статьи в коробку.
-
-item — мы берем тот самый конкретный объект, который цикл достал из массива на текущем шаге.
-
-.getSearchTerm() — мы вызываем метод у этого объекта. Этот метод (он объявлен в интерфейсе/классе Searchable)
-заходит внутрь объекта и достает из него текст, по которому разрешено делать поиск. Например, если наш объект
-— это книга, метод вернет строку с ее названием: "Философия Java".
-
-.contains(query) — это стандартный метод для работы со строками в Java. Он проверяет:
-«Содержится ли строка query (наш поисковый запрос) внутри текста, который мы только что достали?»
-
-Как это вычисляется в голове у компьютера (на примере):
-Допустим, пользователь ищет слово "Java" (значит, query = "Java").Цикл дошел до книги «Философия Java».
-
-Компьютер видит: if (item.getSearchTerm().contains(query))
-Выполняет item.getSearchTerm()--- получает строку "Философия Java".
-Строка подставляется в код, и получается: if ("Философия Java".contains("Java"))
-Метод contains смотрит, есть ли кусочек "Java" внутри "Философия Java".
-Ответ: Да, есть (true).Условие if выполнилось, компьютер заходит внутрь и сохраняет эту книгу в результаты.
- */
