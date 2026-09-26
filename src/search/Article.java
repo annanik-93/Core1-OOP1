@@ -30,9 +30,7 @@ public class Article implements Searchable {
     public String toString() {
         return title + "\n" + text;
     }
-    /// критерий - все стандартные проверки equals соблюдены (null, ссылки, класс)
-    /// критерий - сравнение только по name (у статей это title) через Objects.equals
-    /// критерий - аннотация @Override
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true; //проверка на равенство ссылок
@@ -41,7 +39,6 @@ public class Article implements Searchable {
         return Objects.equals(title, article.title); //сравнение по имени поля
     }
 
-    /// критерий: hashCode также считается только по name (title) + @Override
     @Override
     public int hashCode() {
         return Objects.hash(title);

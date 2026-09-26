@@ -33,8 +33,6 @@ public abstract class Product implements Searchable {
 
     public abstract boolean isSpecial();
 
-    /// критерий - все стандартные проверки equals соблюдены (null, ссылки, класс)
-    /// критерий - сравнение только по name через Objects.equals + @Override
     @Override
     public boolean equals(Object o) {
         if (this == o) return true; //проверка на равенство ссылок
@@ -43,7 +41,6 @@ public abstract class Product implements Searchable {
         return Objects.equals(name, product.name); //сравнение по имени
     }
 
-    /// критерий: hashCode только по name + @Override
     @Override
     public int hashCode() {
         return Objects.hash(name);

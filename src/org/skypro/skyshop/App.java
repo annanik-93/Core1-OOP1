@@ -15,7 +15,6 @@ import java.util.Set;
 public class App {
     public static void main(String[] args) {
         System.out.println("\n=== ЧАСТЬ 1 - Тестирование Корзины ===");
-        /// критерий - программа работает без изменений в функциональности корзины
         ProductBasket myBasket = new ProductBasket();
 
         Product phone = new SimpleProduct("Смартфон", 45000);
@@ -45,7 +44,6 @@ public class App {
         engine.add(mouse);
         engine.add(keyboard);
 
-        /// проверка Задания 1 - Попытка добавить дубликат (HashSet отфильтрует его)
         Product duplicatePhone = new SimpleProduct("Смартфон", 99999);
         engine.add(duplicatePhone);
 
@@ -61,7 +59,6 @@ public class App {
         engine.add(article1);
         engine.add(article2);
 
-        /// проверка Задания 2 - Вывод результатов по нашему компаратору
         System.out.println("\nПоиск по строке: 'о' (результаты отсортированы компаратором):");
         printEngineResults(engine.search("о"));
 
@@ -69,7 +66,6 @@ public class App {
         printEngineResults(engine.search("Холодильник"));
     }
 
-    /// критерий - Вывод результатов поиска адаптирован к типу Set<Searchable>
     private static void printEngineResults(Set<Searchable> searchResults) {
         System.out.println("Сырой вывод множества результатов: " + searchResults);
         System.out.println("Результаты:");

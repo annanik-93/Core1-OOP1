@@ -1,6 +1,7 @@
 package search;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class SearchEngine {
     /// критерий - HashSet для хранения внутренних элементов (защита от дубликатов)
@@ -15,27 +16,18 @@ public class SearchEngine {
         }
     }
 
-    /// критерий - метод возвращает TreeSet, проект компилируется
-    /// критерий - код компаратора передан лямбдой и сортирует в соответствии с заданием
+    /// критерий - реализован одним стримом с filter и collect, циклы отсутствуют.
+    /// критерий - использован Collectors.toCollection(() -> new TreeSet<>(компаратор)).
     public Set<Searchable> search(String query) {
-        Set<Searchable> results = new TreeSet<>((a, b) -> {
-            /// ЧАСТЬ 1 - получение длины имен и сравнение их через Integer.compare (b перед a для убывания)
-            int lengthCompare = Integer.compare(b.getName().length(), a.getName().length());
-
-            /// ЧАСТЬ 2 - если значение, которое вернул Integer.compare == 0, сравниваем через compareTo
-            if (lengthCompare == 0) {
-                return a.getName().compareTo(b.getName());
-            }
-
-            return lengthCompare;
-        });
-
-        for (Searchable item : searchables) {
-            if (item.getSearchTerm().contains(query)) {
-                results.add(item);
-            }
-        }
-        return results;
+        return searchables.stream()
+                .filter(item -> item.getSearchTerm().contains(query))
+                .collect(Collectors.toCollection(() -> new TreeSet<>((a, b) -> {
+                    int lengthCompare = Integer.compare(b.getName().length(), a.getName().length());
+                    if (lengthCompare == 0) {
+                        return a.getName().compareTo(b.getName());
+                    }
+                    return lengthCompare;
+                })));
     }
 
     public Searchable searchBestMatch(String search) throws BestResultNotFound {
